@@ -182,8 +182,7 @@ class SearchController extends Controller
 
                 // get menu urls
                 foreach ($objects as $object) {
-                    $object->routename = $this->getFrontSeoRoute($resource_slug, 'index', true);
-
+                    $this->setSearchUrl($object, $resource_slug);
                 }
 
                 $this->data->results->$resource_slug = new stdClass;
@@ -264,7 +263,7 @@ class SearchController extends Controller
 
                     // get menu urls
                     foreach ($objects as $object) {
-                        $object->routename = $this->getFrontSeoRoute($resource_slug, 'index', true);
+                        $this->setSearchUrl($object, $resource_slug);
                     }
 
                     $this->data->results->$resource_slug = new stdClass;
@@ -288,6 +287,21 @@ class SearchController extends Controller
             'data' => $this->data,
         ]);
 
+    }
+
+    /**
+     * The link of a search result. An entity object: its detail route (routename + slug). A page
+     * has no detail route of its own: searchurl is its menu url (the themes use
+     * `$result->searchurl ?? route($result->routename, ['slug' => $result->slug])`).
+     */
+    private function setSearchUrl(object $object, string $resourceSlug): void
+    {
+        $object->routename = $this->getFrontSeoRoute($resourceSlug, 'index', true);
+
+        if ($resourceSlug == 'pages') {
+            $menuUrl = $this->frontRouteResolver()->getPageMenuUrl($object);
+            $object->searchurl = $menuUrl !== null ? url($menuUrl) : null;
+        }
     }
 
     /**
