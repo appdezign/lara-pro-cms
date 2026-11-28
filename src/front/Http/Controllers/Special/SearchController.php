@@ -5,10 +5,13 @@ namespace Lara\Front\Http\Controllers\Special;
 use App\Http\Controllers\Controller;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Contracts\View\Factory;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use Illuminate\View\View;
+use Lara\Admin\Enums\CustomFieldType;
+use Lara\Common\Entities\EntityRegistry;
 use Lara\Common\Models\Entity;
 use Lara\Common\Models\Menu;
 use Lara\Common\Models\MenuItem;
@@ -154,33 +157,13 @@ class SearchController extends Controller
                 $this->data->keywords = $request->get('keywords');
                 $keywords = $this->cleanupFrontSearchString($this->data->keywords);
 
-                if ($resource_slug == 'page') {
+                // only the pages a menu links (as v8): not the error pages, nor the pages of
+                // modules and mails
+                if ($resource_slug == 'pages') {
                     $collection = $collection->whereNotNull('menuroute');
                 }
 
-                $collection = $collection->where(function ($q) use ($entity, $keywords) {
-                    foreach ($keywords as $value) {
-
-                        $entityKey = $entity->resource_slug;
-                        $entitySearchFields = config('lara-front.entity_search_fields');
-                        if (array_key_exists($entityKey, $entitySearchFields)) {
-                            // custom search fields
-                            $customSearchFields = $entitySearchFields[$entityKey];
-                            foreach ($customSearchFields as $customSearchField) {
-                                $q->orWhere($customSearchField, 'like', "%{$value}%");
-                            }
-                        } else {
-                            // default search fields (title, lead, body)
-                            $q->orWhere('title', 'like', "%{$value}%");
-                            if ($entity->col_has_lead) {
-                                $q->orWhere('lead', 'like', "%{$value}%");
-                            }
-                            if ($entity->col_has_body) {
-                                $q->orWhere('body', 'like', "%{$value}%");
-                            }
-                        }
-                    }
-                });
+                $collection = $collection->where(fn (Builder $q) => $this->whereKeywords($q, $resource_slug, (bool) $entity->col_has_lead, (bool) $entity->col_has_body, $keywords));
 
                 if ($laraEntity->hasStatus()) {
                     $collection = $collection->where('publish', 1);
@@ -271,28 +254,7 @@ class SearchController extends Controller
 
                     $collection = $laraEntity->getEntityModelClass()::langIs($this->language);
 
-                    $collection = $collection->where(function ($q) use ($laraEntity, $keywords) {
-                        foreach ($keywords as $value) {
-                            $entityKey = $laraEntity->getResourceSlug();
-                            $entitySearchFields = config('lara-front.entity_search_fields');
-                            if (array_key_exists($entityKey, $entitySearchFields)) {
-                                // custom search fields
-                                $customSearchFields = $entitySearchFields[$entityKey];
-                                foreach ($customSearchFields as $customSearchField) {
-                                    $q->orWhere($customSearchField, 'like', "%{$value}%");
-                                }
-                            } else {
-                                // default search fields (title, lead, body)
-                                $q->orWhere('title', 'like', "%{$value}%");
-                                if ($laraEntity->hasLead()) {
-                                    $q->orWhere('lead', 'like', "%{$value}%");
-                                }
-                                if ($laraEntity->hasBody()) {
-                                    $q->orWhere('body', 'like', "%{$value}%");
-                                }
-                            }
-                        }
-                    });
+                    $collection = $collection->where(fn (Builder $q) => $this->whereKeywords($q, $laraEntity->getResourceSlug(), (bool) $laraEntity->hasLead(), (bool) $laraEntity->hasBody(), $keywords));
 
                     if ($laraEntity->hasStatus()) {
                         $collection = $collection->where('publish', 1);
@@ -326,5 +288,41 @@ class SearchController extends Controller
             'data' => $this->data,
         ]);
 
+    }
+
+    /**
+     * Match any keyword in any search column of the entity: the columns set in
+     * lara-front.entity_search_fields, otherwise title, lead, body and the text custom fields.
+     *
+     * @param  array<int, string>  $keywords
+     */
+    private function whereKeywords(Builder $query, string $resourceSlug, bool $hasLead, bool $hasBody, array $keywords): void
+    {
+        $columns = config('lara-front.entity_search_fields')[$resourceSlug] ?? null;
+
+        if ($columns === null) {
+            $textTypes = [
+                CustomFieldType::String->value,
+                CustomFieldType::Text->value,
+                CustomFieldType::Textarea->value,
+                CustomFieldType::RichEditor->value,
+                CustomFieldType::RichEditorMin->value,
+            ];
+
+            $customFields = app(EntityRegistry::class)->find($resourceSlug)?->customFields() ?? collect();
+
+            $columns = array_values(array_unique(array_merge(
+                ['title'],
+                $hasLead ? ['lead'] : [],
+                $hasBody ? ['body'] : [],
+                $customFields->whereIn('field_type', $textTypes)->pluck('field_name')->all(),
+            )));
+        }
+
+        foreach ($keywords as $value) {
+            foreach ($columns as $column) {
+                $query->orWhere($column, 'like', "%{$value}%");
+            }
+        }
     }
 }

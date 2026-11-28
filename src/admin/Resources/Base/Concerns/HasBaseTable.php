@@ -146,11 +146,14 @@ trait HasBaseTable
                 ->label(_q('lara-admin::default.tablecolumn.terms'))
                 ->width('10%')
                 ->toggleable()
+                // the first term only, so a record with many or long terms does not push the
+                // actions off the table; all terms in the tooltip
                 ->getStateUsing(function ($record) {
-                    $terms = $record->terms->pluck('title')->toArray();
+                    $terms = $record->terms->pluck('title');
 
-                    return implode(', ', $terms);
+                    return $terms->count() > 1 ? $terms->first().' ..' : $terms->first();
                 })
+                ->tooltip(fn ($record) => $record->terms->count() > 1 ? $record->terms->pluck('title')->implode(', ') : null)
                 ->visibleFrom('2xl');
         } else {
             $columns[] = TextColumn::make('user.name')

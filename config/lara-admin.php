@@ -15,8 +15,8 @@ return [
     ],
 
     'filarank' => [
-        'section_collapsed' => false,
-        'show_in_table' => true,
+        'section_collapsed' => true,
+        'show_in_table' => false,
     ],
 
     'rich_editor' => [

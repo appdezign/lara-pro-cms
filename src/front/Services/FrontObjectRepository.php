@@ -132,10 +132,13 @@ final class FrontObjectRepository
                     if ($object) {
                         $item->title = $object->title;
                         $item->route = 'content.pages.show';
-                        $item->params = $item->params = [
+                        $item->params = [
                             'id' => $object->id,
                         ];
-                        $item->url = null;
+                        // the page's menu url, where content.pages.show would redirect to;
+                        // route and params stay, so themes can still tell a page by its route
+                        $menuUrl = $this->routeResolver->getPageMenuUrl($object);
+                        $item->url = $menuUrl !== null ? url($menuUrl) : null;
                         $item->target = '_self';
                         $related[] = $item;
                     }

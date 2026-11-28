@@ -139,6 +139,27 @@ final class FrontRouteResolver
     }
 
     /**
+     * The menu url of a page (relative, in the language of the page), or null when no menu
+     * links it. A page in several menus: the first menu, then the first position in its tree.
+     */
+    public function getPageMenuUrl(object $page): ?string
+    {
+        $menuitem = MenuItem::langIs($page->language)
+            ->where('type', 'page')
+            ->where('object_id', $page->id)
+            // only items that get a route ($laraMenuItemIsRoutable in laracms/app/Routes/web.php)
+            ->whereNotNull('route')
+            ->where('route', '!=', '')
+            ->has('entity')
+            ->has('entityview')
+            ->orderBy('menu_id')
+            ->orderBy('lft')
+            ->first();
+
+        return $menuitem ? $page->language.'/'.$menuitem->route : null;
+    }
+
+    /**
      * Check if a page with a preview route can be redirected to a menu route
      *
      * @return false|RedirectResponse false to show the page, or a redirect
@@ -148,23 +169,11 @@ final class FrontRouteResolver
 
         if ($entity->getResourceSlug() == 'pages' && $activeroute->getPrefix() == 'content') {
 
-            // a page with a menu route is always shown there, so a preview moves to its menu url,
-            // in the language of the page
-            // a page in several menus: the first menu, then the first position in its tree
-            $menuitem = MenuItem::langIs($page->language)
-                ->where('type', 'page')
-                ->where('object_id', $page->id)
-                // only items that get a route ($laraMenuItemIsRoutable in laracms/app/Routes/web.php)
-                ->whereNotNull('route')
-                ->where('route', '!=', '')
-                ->has('entity')
-                ->has('entityview')
-                ->orderBy('menu_id')
-                ->orderBy('lft')
-                ->first();
+            // a page with a menu route is always shown there, so a preview moves to its menu url
+            $menuUrl = $this->getPageMenuUrl($page);
 
-            if ($menuitem) {
-                return redirect($page->language.'/'.$menuitem->route);
+            if ($menuUrl !== null) {
+                return redirect($menuUrl);
             } else {
                 // this is a preview page, check if user is logged in
                 if (Auth::check()) {
