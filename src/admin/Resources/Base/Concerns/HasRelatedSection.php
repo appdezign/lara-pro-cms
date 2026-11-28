@@ -8,6 +8,7 @@ use Filament\Forms\Components\Select;
 use Filament\Schemas\Components\Fieldset;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Support\Enums\Alignment;
+use Lara\Admin\Enums\MenuItemType;
 use Lara\Common\Entities\EntityRegistry;
 use Lara\Common\Models\Entity;
 use Lara\Common\Models\MenuItem;
@@ -75,13 +76,27 @@ trait HasRelatedSection
                     ->schema([
                         Select::make('module_page_menu_id')
                             ->label(_q('lara-admin::default.repeaterfield.menu_item', true))
-                            ->options(MenuItem::where('type', 'entity')->pluck('title', 'id')->toArray()),
+                            ->options(fn (): array => static::getRelatedModuleOptions()),
                     ])
                     ->columnSpanFull(),
             ]);
 
         return $rows;
 
+    }
+
+    /**
+     * The menu items a record can relate to as a module: entity lists and forms (a form such as
+     * the contact form is a module page too). Without the form items a saved record dropped a
+     * related form: the select had no option for it (inventiverepair, 2026-11-28).
+     *
+     * @return array<int, string>
+     */
+    public static function getRelatedModuleOptions(): array
+    {
+        return MenuItem::whereIn('type', [MenuItemType::Entity->value, MenuItemType::Form->value])
+            ->pluck('title', 'id')
+            ->toArray();
     }
 
     private static function getRelatableEntities(): array
