@@ -68,6 +68,15 @@ trait HasTableCustomColumns
             return TextColumn::make($field->field_name)
                 ->label(_q(static::getModule().'::'.static::getSlug().'.column.'.$field->field_name))
                 ->toggleable()
+                ->limit(30, ' ..')
+                ->tooltip(function (TextColumn $column): ?string {
+                    $state = $column->getState();
+                    if (strlen($state) <= 30) {
+                        return null;
+                    }
+
+                    return $state;
+                })
                 ->visibleFrom('xl');
 
         }
