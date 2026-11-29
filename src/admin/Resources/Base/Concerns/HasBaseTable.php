@@ -39,23 +39,25 @@ trait HasBaseTable
             ->size('sm')
             ->visibleFrom('md');
 
-        $customDateColumn = static::getCustomDateColumn();
-        if ($customDateColumn) {
-            $columns[] = TextColumn::make($customDateColumn->field_name)
-                ->label(_q(static::getModule().'::'.static::getSlug().'.tablecolumn.'.$customDateColumn->field_name))
-                ->width('15%')
-                ->toggleable()
-                ->dateTime('j M Y')
-                ->sortable()
-                ->visibleFrom('2xl');
-        } else {
-            $columns[] = TextColumn::make('publish_from')
-                ->label(_q('lara-admin::default.tablecolumn.publish_from'))
-                ->width('15%')
-                ->toggleable()
-                ->dateTime('j M Y')
-                ->sortable()
-                ->visibleFrom('2xl');
+        if (static::getEntity()->resource_slug != 'pages') {
+            $customDateColumn = static::getCustomDateColumn();
+            if ($customDateColumn) {
+                $columns[] = TextColumn::make($customDateColumn->field_name)
+                    ->label(_q(static::getModule() . '::' . static::getSlug() . '.tablecolumn.' . $customDateColumn->field_name))
+                    ->width('15%')
+                    ->toggleable()
+                    ->dateTime('j M Y')
+                    ->sortable()
+                    ->visibleFrom('2xl');
+            } else {
+                $columns[] = TextColumn::make('publish_from')
+                    ->label(_q('lara-admin::default.tablecolumn.publish_from'))
+                    ->width('15%')
+                    ->toggleable()
+                    ->dateTime('j M Y')
+                    ->sortable()
+                    ->visibleFrom('2xl');
+            }
         }
 
         foreach (static::getCustomColumnsByHook(EntityHook::BeforeTitle->value) as $customField) {
@@ -67,7 +69,7 @@ trait HasBaseTable
         $columns[] = TextColumn::make('title')
             ->label(_q(static::getModule().'::'.static::getSlug().'.tablecolumn.title'))
             ->width('30%')
-            ->limit(40)
+            ->limit(40, ' ..')
             ->sortable()
             ->searchable();
 
