@@ -110,7 +110,7 @@ trait HasLaraFactory
             'decimal_16_4' => $this->faker->randomFloat(4, 0, 1000),
             'latitude_10_8' => $this->faker->latitude(),
             'longitude_11_8' => $this->faker->longitude(),
-            'select', 'togglebuttons', 'radio' => empty($options) ? null : $this->faker->randomElement($options),
+            'select', 'togglebuttons', 'radio', 'colorswatches' => empty($options) ? null : $this->faker->randomElement($options),
             'multiselect', 'multitogglebuttons', 'checkboxlist' => empty($options)
                 ? null
                 : $this->asJsonValue($customfield->field_name, $this->faker->randomElements($options, $this->faker->numberBetween(1, count($options)))),

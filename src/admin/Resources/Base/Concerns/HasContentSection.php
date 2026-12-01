@@ -21,6 +21,7 @@ use Filament\Forms\Components\ToggleButtons;
 use Filament\Schemas\Components\Fieldset;
 use Filament\Schemas\Components\Utilities\Get;
 use Illuminate\Support\Facades\Storage;
+use Lara\Admin\Components\ColorSwatches;
 use Lara\Admin\Components\GeoLocationField;
 use Lara\Admin\Enums\EntityHook;
 use Lara\Common\Entities\EntityRegistry;
@@ -321,6 +322,14 @@ trait HasContentSection
             case 'colorpicker':
                 $rows[] = ColorPicker::make($field->field_name)
                     ->label($label)
+                    ->required($field->is_required == 1)
+                    ->disabled($state == 'disabled')
+                    ->visible(fn (Get $get) => static::getFieldState($get, $field));
+                break;
+            case 'colorswatches':
+                $rows[] = ColorSwatches::make($field->field_name)
+                    ->label($label)
+                    ->swatches($field->field_options ?? [])
                     ->required($field->is_required == 1)
                     ->disabled($state == 'disabled')
                     ->visible(fn (Get $get) => static::getFieldState($get, $field));
