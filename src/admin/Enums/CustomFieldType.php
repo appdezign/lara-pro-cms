@@ -27,6 +27,7 @@ enum CustomFieldType: string implements HasLabel
     case Radio = 'radio';
 
     case ColorPicker = 'colorpicker';
+    case ColorSwatches = 'colorswatches';
 
     case Decimal101 = 'decimal_10_1';
     case Decimal142 = 'decimal_14_2';
@@ -65,6 +66,7 @@ enum CustomFieldType: string implements HasLabel
             self::Radio => 'Radio',
 
             self::ColorPicker => 'Color Picker',
+            self::ColorSwatches => 'Color Swatches',
 
             self::Decimal101 => 'Decimal (10,1)',
             self::Decimal142 => 'Decimal (14,2)',
@@ -86,7 +88,8 @@ enum CustomFieldType: string implements HasLabel
             CustomFieldType::String,
             CustomFieldType::Email,
             CustomFieldType::Geolocation,
-            CustomFieldType::ColorPicker => 'varchar',
+            CustomFieldType::ColorPicker,
+            CustomFieldType::ColorSwatches => 'varchar',
             CustomFieldType::Text,
             CustomFieldType::Textarea,
             CustomFieldType::RichEditor,
@@ -121,6 +124,7 @@ enum CustomFieldType: string implements HasLabel
             CustomFieldType::ToggleButtons,
             CustomFieldType::MultiToggleButtons,
             CustomFieldType::CheckboxList,
+            CustomFieldType::ColorSwatches,
             CustomFieldType::Radio => true,
             CustomFieldType::String,
             CustomFieldType::Email,

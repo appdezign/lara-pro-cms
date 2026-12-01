@@ -98,7 +98,9 @@ class CustomFieldForm
                             ->required(),
                         TagsInput::make('field_options')
                             ->label(_q(static::module().'::'.static::slug().'.column.field_options'))
-                            ->placeholder('options')
+                            ->placeholder(fn (Get $get): string => $get('field_type') === CustomFieldType::ColorSwatches->value ? '#A2DAF4' : 'options')
+                            // a swatch is a hex colour (#RGB, #RRGGBB or with alpha)
+                            ->nestedRecursiveRules(['regex:/^#([0-9A-Fa-f]{3,4}|[0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})$/'], fn (Get $get): bool => $get('field_type') === CustomFieldType::ColorSwatches->value)
                             ->visible(function (Get $get): bool {
                                 return in_array($get('field_type'), static::getFieldTypesWithOptions());
                             }),
