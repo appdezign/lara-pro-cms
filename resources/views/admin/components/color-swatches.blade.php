@@ -34,9 +34,10 @@
                 aria-label="{{ $swatch }}"
                 x-bind:aria-checked="isActive(@js($swatch)) ? 'true' : 'false'"
                 @if ($isDisabled) disabled @else x-on:click="state = @js($swatch)" @endif
+                {{-- object syntax: Alpine merges it into the style attribute (a string would replace it) --}}
                 x-bind:style="isActive(@js($swatch))
-                    ? 'outline: 3px solid rgb(var(--primary-600, 37 99 235)); outline-offset: 2px;'
-                    : 'outline: 1px solid rgba(0, 0, 0, 0.15); outline-offset: 0;'"
+                    ? { outline: '3px solid var(--primary-600, #2563eb)', outlineOffset: '2px' }
+                    : { outline: '1px solid rgba(0, 0, 0, 0.15)', outlineOffset: '0px' }"
                 style="width: 2.5rem; height: 2.5rem; border-radius: 0.375rem; background-color: {{ $swatch }}; cursor: {{ $isDisabled ? 'not-allowed' : 'pointer' }};"
             ></button>
         @endforeach
@@ -51,8 +52,8 @@
                 x-bind:aria-checked="isActive(@js($offPalette)) ? 'true' : 'false'"
                 @if ($isDisabled) disabled @else x-on:click="state = @js($offPalette)" @endif
                 x-bind:style="isActive(@js($offPalette))
-                    ? 'outline: 3px solid rgb(var(--primary-600, 37 99 235)); outline-offset: 2px;'
-                    : 'outline: 1px dashed rgba(0, 0, 0, 0.4); outline-offset: 0;'"
+                    ? { outline: '3px solid var(--primary-600, #2563eb)', outlineOffset: '2px' }
+                    : { outline: '1px dashed rgba(0, 0, 0, 0.4)', outlineOffset: '0px' }"
                 style="width: 2.5rem; height: 2.5rem; border-radius: 0.375rem; background-color: {{ $offPalette }}; background-image: repeating-linear-gradient(45deg, transparent 0 6px, rgba(0, 0, 0, 0.08) 6px 8px);"
             ></button>
         @endif
