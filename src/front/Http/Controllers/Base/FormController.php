@@ -291,16 +291,21 @@ class FormController extends Controller
             ];
         }
 
+        // each mail its own copy of the mail data: the mailables are built when the queue runs them
+        // (the deferred queue: after the response), so a shared object gives the visitor the webmaster mail
+
         // mail to visitor
         if ($user) {
-            $maildata->view = 'email.'.$this->entity->getResourceSlug().'.confirm';
-            Mail::to($user)->queue(new MailConfirmation($maildata));
+            $confirm = clone $maildata;
+            $confirm->view = 'email.'.$this->entity->getResourceSlug().'.confirm';
+            Mail::to($user)->queue(new MailConfirmation($confirm));
         }
 
         // mail to webmaster
-        $maildata->view = 'email.'.$this->entity->getResourceSlug().'.webmaster';
+        $toWebmaster = clone $maildata;
+        $toWebmaster->view = 'email.'.$this->entity->getResourceSlug().'.webmaster';
         $mlr = (config('app.env') == 'production') ? 'smtp' : 'dev';
-        Mail::mailer($mlr)->to($webmaster)->queue(new MailConfirmation($maildata));
+        Mail::mailer($mlr)->to($webmaster)->queue(new MailConfirmation($toWebmaster));
 
     }
 
