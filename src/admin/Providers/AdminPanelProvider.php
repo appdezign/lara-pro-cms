@@ -2,6 +2,7 @@
 
 namespace Lara\Admin\Providers;
 
+use AchyutN\FilamentLogViewer\FilamentLogViewer;
 use Awcodes\Curator\Components\Forms\CuratorPicker;
 use Awcodes\Curator\Components\Forms\RichEditor\AttachCuratorMediaPlugin;
 use Awcodes\Curator\CuratorPlugin;
@@ -54,6 +55,7 @@ use Illuminate\Support\Facades\Vite;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
 use InvalidArgumentException;
 use Jeffgreco13\FilamentBreezy\BreezyCore;
+use Lara\Admin\Components\ColorSwatches;
 use Lara\Admin\Components\GeoLocationField;
 use Lara\Admin\Components\LanguageVersions;
 use Lara\Admin\Components\TextAreaWithCounter;
@@ -66,11 +68,9 @@ use Lara\Admin\Http\Middleware\FilamentAuthenticate;
 use Lara\Admin\Livewire\LaraProfile;
 use Lara\Admin\Pages\LaraHealthCheckResults;
 use Lara\Admin\Widgets\Analytics;
-use Lara\Admin\Providers\LaraLogProvider;
 use Lara\Common\Http\Controllers\Auth\Filament\Login;
 use ShuvroRoy\FilamentSpatieLaravelHealth\FilamentSpatieLaravelHealthPlugin;
 use Yebor974\Filament\RenewPassword\RenewPasswordPlugin;
-use AchyutN\FilamentLogViewer\FilamentLogViewer;
 
 class AdminPanelProvider extends PanelProvider
 {
@@ -267,6 +267,10 @@ class AdminPanelProvider extends PanelProvider
 
         GeoLocationField::configureUsing(function (GeoLocationField $geolocationField) {
             $geolocationField->inlineLabel();
+        });
+
+        ColorSwatches::configureUsing(function (ColorSwatches $colorSwatches) {
+            $colorSwatches->inlineLabel();
         });
 
         TextAreaWithCounter::configureUsing(function (TextAreaWithCounter $textareaField) {
