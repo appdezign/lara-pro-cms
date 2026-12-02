@@ -4,6 +4,7 @@ namespace Lara\Common\Console;
 
 use Illuminate\Routing\RouteCollection;
 use Lara\Common\Http\Controllers\Setup\Concerns\HasSetup;
+use Lara\Front\Services\WidgetCache;
 use Mcamara\LaravelLocalization\Commands\RouteTranslationsCacheCommand;
 
 /**
@@ -48,6 +49,10 @@ class LaraRouteCacheCommand extends RouteTranslationsCacheCommand
         }
 
         $this->cacheRoutesPerLocale();
+
+        // widgets cache rendered html (and links): after a deploy or a route change it must be rebuilt
+        WidgetCache::flush();
+        $this->info('Widget caches flushed.');
     }
 
     /**
@@ -58,7 +63,7 @@ class LaraRouteCacheCommand extends RouteTranslationsCacheCommand
      */
     protected function clearRouteCaches(): void
     {
-        $paths = array_map(fn (string $locale): string => $this->makeLocaleRoutesPath($locale), $this->getSupportedLocales());
+        $paths = array_map(fn (string $locale): string => $this->makeLocaleRoutesPath($locale), $this->getConfiguredLocales());
 
         $paths[] = $this->makeLocaleRoutesPath();
 
@@ -66,7 +71,17 @@ class LaraRouteCacheCommand extends RouteTranslationsCacheCommand
     }
 
     /**
-     * Build the route cache of every locale, then swap them in atomically.
+     * Every locale of the config, published or not.
+     *
+     * @return list<string>
+     */
+    protected function getConfiguredLocales(): array
+    {
+        return array_keys(config('laravellocalization.supportedLocales'));
+    }
+
+    /**
+     * Build the route cache of every published locale, then swap them in atomically.
      */
     protected function cacheRoutesPerLocale(): void
     {
@@ -114,6 +129,10 @@ class LaraRouteCacheCommand extends RouteTranslationsCacheCommand
             // always sees either the previous cache or the new one, never nothing
             $this->files->move($temporaryPath, $path);
         }
+
+        // only published languages are routed (PublishedLocales): drop the cache of a language unpublished since
+        $unpublishedLocales = array_diff($this->getConfiguredLocales(), $this->getSupportedLocales());
+        $this->files->delete(array_map(fn (string $locale): string => $this->makeLocaleRoutesPath($locale), $unpublishedLocales));
 
         $this->info('Routes cached successfully for all locales!');
 

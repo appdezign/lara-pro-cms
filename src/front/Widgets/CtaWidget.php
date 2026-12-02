@@ -9,6 +9,7 @@ use Illuminate\View\View;
 use Lara\Common\Models\Cta;
 use Lara\Front\Http\Concerns\HasFrontend;
 use Lara\Front\Http\Concerns\HasFrontMenu;
+use Lara\Front\Services\WidgetCache;
 use LaravelLocalization;
 
 class CtaWidget extends AbstractWidget
@@ -31,7 +32,7 @@ class CtaWidget extends AbstractWidget
 
     public function cacheKey(array $params = [])
     {
-        return 'lara.widgets.ctaWidget.'.$this->config['hook'].'.'.$this->config['template'].'.'.LaravelLocalization::getCurrentLocale();
+        return WidgetCache::prefix().'ctaWidget.'.$this->config['hook'].'.'.$this->config['template'].'.'.LaravelLocalization::getCurrentLocale();
     }
 
     /**

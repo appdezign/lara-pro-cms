@@ -13,6 +13,7 @@ use Lara\Front\Http\Concerns\HasFrontEntity;
 use Lara\Front\Http\Concerns\HasFrontMenu;
 use Lara\Front\Http\Concerns\HasFrontRoutes;
 use Lara\Front\Http\Concerns\HasFrontTerms;
+use Lara\Front\Services\WidgetCache;
 use LaravelLocalization;
 
 class LaraEntityCacheWidget extends AbstractWidget
@@ -38,18 +39,23 @@ class LaraEntityCacheWidget extends AbstractWidget
 
     public function cacheKey(array $params = [])
     {
-        return 'lara.widgets.entity.'.$this->config['widget_id'].'.'.LaravelLocalization::getCurrentLocale();
+        return WidgetCache::prefix().'entity.'.$this->config['widget_id'].'.'.LaravelLocalization::getCurrentLocale();
     }
 
     /**
-     * @return Application|Factory|View
+     * @return Application|Factory|View|string
      */
     public function run()
     {
 
         $language = LaravelLocalization::getCurrentLocale();
 
-        $larawidget = LaraWidget::find($this->config['widget_id']);
+        // an unpublished (or deleted) widget renders nothing
+        $larawidget = LaraWidget::where('publish', 1)->find($this->config['widget_id']);
+
+        if (! $larawidget) {
+            return '';
+        }
 
         $resourceSlug = $larawidget->resource_slug;
         $entity = $this->getResourceBySlug($resourceSlug);

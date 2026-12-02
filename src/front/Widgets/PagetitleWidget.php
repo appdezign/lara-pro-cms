@@ -12,6 +12,7 @@ use Lara\Front\Http\Concerns\HasFrontend;
 use Lara\Front\Http\Concerns\HasFrontMenu;
 use Lara\Front\Http\Concerns\HasFrontRoutes;
 use Lara\Front\Http\Concerns\HasFrontTerms;
+use Lara\Front\Services\WidgetCache;
 use LaravelLocalization;
 
 class PagetitleWidget extends AbstractWidget
@@ -30,7 +31,7 @@ class PagetitleWidget extends AbstractWidget
 
     public function cacheKey(array $params = [])
     {
-        return 'lara.widgets.pageWidget.'.$this->config['term'].'.'.LaravelLocalization::getCurrentLocale();
+        return WidgetCache::prefix().'pageWidget.'.$this->config['term'].'.'.LaravelLocalization::getCurrentLocale();
     }
 
     /**
@@ -40,8 +41,6 @@ class PagetitleWidget extends AbstractWidget
     {
 
         $language = LaravelLocalization::getCurrentLocale();
-
-        $isMultiLanguage = config('lara.is_multi_language');
 
         // Pass the active menu (current and level ) array to the widget view
         $activemenu = $this->getActiveMenuArray(false);
@@ -61,11 +60,7 @@ class PagetitleWidget extends AbstractWidget
 
         $term = $this->config['term'];
 
-        if ($isMultiLanguage) {
-            $activeTerm = $term.'-'.$language;
-        } else {
-            $activeTerm = $term;
-        }
+        $activeTerm = $term;
 
         $taxonomy = $this->getFrontDefaultTaxonomy();
         $tag = Tag::langIs($language)

@@ -400,11 +400,14 @@ final class FrontMenuRepository
                 if ($item->type->value == 'page') {
                     $menuRoutes->page[$item->slug] = $item->routename;
                 }
-                if ($item->type->value == 'entity') {
-                    $menuRoutes->entity[$item->entity->resource_slug] = $item->routename;
+                // a menu item whose entity is gone has no route to offer
+                $resourceSlug = $item->entity?->resource_slug;
+
+                if ($item->type->value == 'entity' && $resourceSlug) {
+                    $menuRoutes->entity[$resourceSlug] = $item->routename;
                 }
-                if ($item->type->value == 'form') {
-                    $menuRoutes->form[$item->entity->resource_slug] = $item->routename;
+                if ($item->type->value == 'form' && $resourceSlug) {
+                    $menuRoutes->form[$resourceSlug] = $item->routename;
                 }
             }
 

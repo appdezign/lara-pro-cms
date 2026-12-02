@@ -12,6 +12,7 @@ use Lara\Front\Http\Concerns\HasFrontEntity;
 use Lara\Front\Http\Concerns\HasFrontMenu;
 use Lara\Front\Http\Concerns\HasFrontRoutes;
 use Lara\Front\Http\Concerns\HasFrontTerms;
+use Lara\Front\Services\WidgetCache;
 use LaravelLocalization;
 
 class VideoWidget extends AbstractWidget
@@ -37,7 +38,7 @@ class VideoWidget extends AbstractWidget
 
     public function cacheKey(array $params = [])
     {
-        return 'lara.widgets.videoWidget.'.$this->config['term'].'.'.LaravelLocalization::getCurrentLocale();
+        return WidgetCache::prefix().'videoWidget.'.$this->config['term'].'.'.LaravelLocalization::getCurrentLocale();
     }
 
     /**
@@ -48,15 +49,9 @@ class VideoWidget extends AbstractWidget
 
         $language = LaravelLocalization::getCurrentLocale();
 
-        $isMultiLanguage = config('lara.is_multi_language');
-
         $term = $this->config['term'];
 
-        if ($isMultiLanguage) {
-            $activeTerm = $term.'-'.$language;
-        } else {
-            $activeTerm = $term;
-        }
+        $activeTerm = $term;
 
         $taxonomy = $this->getFrontDefaultTaxonomy();
         $tag = Tag::langIs($language)

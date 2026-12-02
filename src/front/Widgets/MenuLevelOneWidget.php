@@ -8,6 +8,7 @@ use Illuminate\Contracts\View\Factory;
 use Illuminate\View\View;
 use Lara\Common\Models\Menu;
 use Lara\Common\Models\MenuItem;
+use Lara\Front\Services\WidgetCache;
 use LaravelLocalization;
 
 class MenuLevelOneWidget extends AbstractWidget
@@ -26,7 +27,7 @@ class MenuLevelOneWidget extends AbstractWidget
 
     public function cacheKey(array $params = [])
     {
-        return 'lara.widgets.menuLevelOneWidget.'.$this->config['mnu'].'.'.LaravelLocalization::getCurrentLocale();
+        return WidgetCache::prefix().'menuLevelOneWidget.'.$this->config['mnu'].'.'.LaravelLocalization::getCurrentLocale();
     }
 
     /**

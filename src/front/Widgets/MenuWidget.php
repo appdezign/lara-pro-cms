@@ -11,6 +11,7 @@ use Lara\Common\Models\MenuItem;
 use Lara\Front\Http\Concerns\HasFrontend;
 use Lara\Front\Http\Concerns\HasFrontMenu;
 use Lara\Front\Http\Concerns\HasFrontRoutes;
+use Lara\Front\Services\WidgetCache;
 use LaravelLocalization;
 
 class MenuWidget extends AbstractWidget
@@ -30,7 +31,7 @@ class MenuWidget extends AbstractWidget
 
     public function cacheKey(array $params = [])
     {
-        return 'lara.widgets.menuWidget.'.$this->config['mnu'].'.'.LaravelLocalization::getCurrentLocale();
+        return WidgetCache::prefix().'menuWidget.'.$this->config['mnu'].'.'.LaravelLocalization::getCurrentLocale();
     }
 
     /**
@@ -47,24 +48,13 @@ class MenuWidget extends AbstractWidget
 
         if ($menu) {
 
-            if ($this->config['showroot']) {
-
-                // kalnoy/nestedset
-                $tree = MenuItem::scoped(['menu_id' => $menu->id, 'language' => $language])
-                    ->defaultOrder()
-                    ->where('publish', 1)
-                    ->where('is_home', 0)
-                    ->get()
-                    ->toTree();
-
-            } else {
-
-                $tree = MenuItem::scoped(['menu_id' => $menu->id, 'language' => $language])
-                    ->defaultOrder()
-                    ->where('publish', 1)
-                    ->get()
-                    ->toTree();
-            }
+            // kalnoy/nestedset; showroot false leaves the home item out, as in v8
+            $tree = MenuItem::scoped(['menu_id' => $menu->id, 'language' => $language])
+                ->defaultOrder()
+                ->where('publish', 1)
+                ->when(! $this->config['showroot'], fn ($query) => $query->where('is_home', 0))
+                ->get()
+                ->toTree();
 
         } else {
 

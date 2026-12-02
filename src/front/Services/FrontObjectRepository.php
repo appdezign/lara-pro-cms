@@ -52,13 +52,12 @@ final class FrontObjectRepository
             $collection = $collection->with('files');
         }
 
-        if (is_numeric($slug)) {
-            $collection = $collection->where('id', $slug);
-        } else {
-            $collection = $collection->where('language', $language)->where('slug', $slug);
-        }
+        // a slug can be numeric (a date, a year): only without a record of that slug is it taken for an id
+        $object = (clone $collection)->where('language', $language)->where('slug', $slug)->first();
 
-        $object = $collection->first();
+        if (! $object && ctype_digit($slug)) {
+            $object = $collection->where('id', $slug)->first();
+        }
 
         if (! $object) {
             abort(404);
@@ -209,7 +208,8 @@ final class FrontObjectRepository
                 }
             }
 
-            return $related;
+            // an item whose route does not exist (an unpublished menu item) cannot be linked
+            return array_values(array_filter($related, fn (object $item): bool => $item->url !== null || ($item->route !== null && Route::has($item->route))));
 
         } else {
             return null;

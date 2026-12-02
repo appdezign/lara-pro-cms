@@ -185,6 +185,8 @@ class SearchController extends Controller
                     $this->setSearchUrl($object, $resource_slug);
                 }
 
+                $objects = $objects->filter(fn (object $object): bool => $this->hasSearchLink($object, $resource_slug))->values();
+
                 $this->data->results->$resource_slug = new stdClass;
                 $this->data->results->$resource_slug->entity = $laraEntity;
                 $this->data->results->$resource_slug->objects = $objects;
@@ -266,6 +268,8 @@ class SearchController extends Controller
                         $this->setSearchUrl($object, $resource_slug);
                     }
 
+                    $objects = $objects->filter(fn (object $object): bool => $this->hasSearchLink($object, $resource_slug))->values();
+
                     $this->data->results->$resource_slug = new stdClass;
                     $this->data->results->$resource_slug->entity = $laraEntity;
                     $this->data->results->$resource_slug->objects = $objects;
@@ -296,12 +300,27 @@ class SearchController extends Controller
      */
     private function setSearchUrl(object $object, string $resourceSlug): void
     {
-        $object->routename = $this->getFrontSeoRoute($resourceSlug, 'index', true);
-
         if ($resourceSlug == 'pages') {
+            // a page's own route is the preview route; visitors get its menu url
+            $object->routename = 'content.pages.show';
             $menuUrl = $this->frontRouteResolver()->getPageMenuUrl($object);
             $object->searchurl = $menuUrl !== null ? url($menuUrl) : null;
+        } else {
+            $object->routename = $this->getFrontSeoRoute($resourceSlug, 'index', true);
         }
+    }
+
+    /**
+     * Whether a visitor can follow the result: a page by its menu url (a page whose menu item has
+     * no route, e.g. an unpublished one, cannot be opened), an entity object by its detail route.
+     */
+    private function hasSearchLink(object $object, string $resourceSlug): bool
+    {
+        if ($resourceSlug == 'pages') {
+            return ($object->searchurl ?? null) !== null;
+        }
+
+        return Route::has($object->routename);
     }
 
     /**

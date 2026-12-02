@@ -14,6 +14,7 @@ use Lara\Front\Http\Concerns\HasFrontEntity;
 use Lara\Front\Http\Concerns\HasFrontMenu;
 use Lara\Front\Http\Concerns\HasFrontRoutes;
 use Lara\Front\Http\Concerns\HasFrontTerms;
+use Lara\Front\Services\WidgetCache;
 use LaravelLocalization;
 
 class EntityCacheWidget extends AbstractWidget
@@ -56,7 +57,7 @@ class EntityCacheWidget extends AbstractWidget
         // every setting except the page grid changes the rendered html
         $settings = md5(json_encode(Arr::except($this->config, ['grid'])));
 
-        return 'lara.widgets.entity.'.$this->config['parent'].'.'.$this->config['resource_slug'].'.'.$language.'.'.$settings;
+        return WidgetCache::prefix().'entity.'.$this->config['parent'].'.'.$this->config['resource_slug'].'.'.$language.'.'.$settings;
     }
 
     /**
@@ -66,8 +67,6 @@ class EntityCacheWidget extends AbstractWidget
     {
 
         $language = LaravelLocalization::getCurrentLocale();
-
-        $isMultiLanguage = config('lara.is_multi_language');
 
         $entity = $this->getResourceBySlug($this->config['resource_slug']);
 
@@ -79,11 +78,7 @@ class EntityCacheWidget extends AbstractWidget
 
             if ($term) {
 
-                if ($isMultiLanguage) {
-                    $activeTerm = $term.'-'.$language;
-                } else {
-                    $activeTerm = $term;
-                }
+                $activeTerm = $term;
 
                 // get the full Tag object
                 $widgetTaxonomy = Tag::langIs($language)

@@ -11,6 +11,7 @@ use Lara\Front\Http\Concerns\HasFrontend;
 use Lara\Front\Http\Concerns\HasFrontEntity;
 use Lara\Front\Http\Concerns\HasFrontMenu;
 use Lara\Front\Http\Concerns\HasFrontTerms;
+use Lara\Front\Services\WidgetCache;
 use LaravelLocalization;
 
 class SliderWidget extends AbstractWidget
@@ -36,7 +37,7 @@ class SliderWidget extends AbstractWidget
 
     public function cacheKey(array $params = [])
     {
-        return 'lara.widgets.sliderWidget.'.$this->config['term'].'.'.LaravelLocalization::getCurrentLocale();
+        return WidgetCache::prefix().'sliderWidget.'.$this->config['term'].'.'.LaravelLocalization::getCurrentLocale();
     }
 
     /**
@@ -47,15 +48,9 @@ class SliderWidget extends AbstractWidget
 
         $language = LaravelLocalization::getCurrentLocale();
 
-        $isMultiLanguage = config('lara.is_multi_language');
-
         $term = $this->config['term'];
 
-        if ($isMultiLanguage) {
-            $activeTerm = $term.'-'.$language;
-        } else {
-            $activeTerm = $term;
-        }
+        $activeTerm = $term;
 
         $taxonomy = $this->getFrontDefaultTaxonomy();
         $tag = Tag::langIs($language)

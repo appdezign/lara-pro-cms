@@ -29,7 +29,7 @@ trait HasError
      */
     private function findOrCreateErrorPage(string $errorId, string $language): Page
     {
-        $slug = (config('lara.is_multi_language')) ? $errorId.'-'.$language : $errorId;
+        $slug = $errorId;
 
         $page = Page::langIs($language)
             ->where('slug', $slug)

@@ -16,6 +16,7 @@ use Lara\Common\Console\RefreshMenuRouteNamesCommand;
 use Lara\Common\Entities\EntityRegistry;
 use Lara\Common\Http\Controllers\Setup\Concerns\HasSetup;
 use Lara\Common\Http\Middleware\DateLocale;
+use Lara\Common\Http\Middleware\RejectUnpublishedLocale;
 use Lara\Common\Models;
 use Lara\Common\Models\Entity;
 use Lara\Common\Policies;
@@ -64,6 +65,10 @@ class LaraCommonServiceProvider extends ServiceProvider
         $router->aliasMiddleware('localizationRedirect', LaravelLocalizationRedirectFilter::class);
         $router->aliasMiddleware('localeSessionRedirect', LocaleSessionRedirect::class);
         $router->aliasMiddleware('localeViewPath', LaravelLocalizationViewPath::class);
+
+        // only published languages are routed: a URL in an unpublished one is a 404, not a redirect
+        // (last in the web group: after the session, before the localization redirects of the route groups)
+        $router->pushMiddlewareToGroup('web', RejectUnpublishedLocale::class);
 
         $router->aliasMiddleware('cacheResponse', CacheResponse::class);
         $router->aliasMiddleware('doNotCacheResponse', DoNotCacheResponse::class);

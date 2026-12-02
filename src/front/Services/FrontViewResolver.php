@@ -330,9 +330,11 @@ final class FrontViewResolver
         $varsFile = null;
 
         foreach (Theme::getViewPaths() as $themePath) {
+            // the client theme comes first, its parent theme after it
             $gridVarsFile = $themePath.'/_grid/vars.php';
             if (file_exists($gridVarsFile)) {
                 $varsFile = $gridVarsFile;
+                break;
             }
         }
 
