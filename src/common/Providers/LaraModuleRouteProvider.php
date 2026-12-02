@@ -4,6 +4,8 @@ namespace Lara\Common\Providers;
 
 use Illuminate\Foundation\Support\Providers\RouteServiceProvider;
 use Illuminate\Support\Facades\Route;
+use Lara\Common\Routes\PublishedLocales;
+use Mcamara\LaravelLocalization\LaravelLocalization;
 use Mcamara\LaravelLocalization\Traits\LoadsTranslatedCachedRoutes;
 
 /**
@@ -20,10 +22,15 @@ use Mcamara\LaravelLocalization\Traits\LoadsTranslatedCachedRoutes;
  * file, and it worked purely because bootstrap/providers.php happens to list it
  * last. With the trait here, every module resolves the same locale-specific
  * file and registration order stops mattering.
+ *
+ * Before routes load (cached or not), the localization is limited to the published
+ * languages (PublishedLocales): an unpublished language gets no routes.
  */
 abstract class LaraModuleRouteProvider extends RouteServiceProvider
 {
-    use LoadsTranslatedCachedRoutes;
+    use LoadsTranslatedCachedRoutes {
+        loadCachedRoutes as loadTranslatedCachedRoutes;
+    }
 
     /**
      * Controller namespace applied to this module's routes, and used as the
@@ -40,6 +47,20 @@ abstract class LaraModuleRouteProvider extends RouteServiceProvider
      * this base class.
      */
     abstract protected function routesPath(): string;
+
+    protected function loadCachedRoutes(): void
+    {
+        PublishedLocales::apply($this->app->make(LaravelLocalization::class));
+
+        $this->loadTranslatedCachedRoutes();
+    }
+
+    protected function loadRoutes(): void
+    {
+        PublishedLocales::apply($this->app->make(LaravelLocalization::class));
+
+        parent::loadRoutes();
+    }
 
     /**
      * Called by RouteServiceProvider::loadRoutes() when routes are not cached.

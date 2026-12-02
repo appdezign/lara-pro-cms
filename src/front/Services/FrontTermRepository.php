@@ -70,16 +70,20 @@ final class FrontTermRepository
                         // kalnoy/nestedset
                         $tags = Tag::scoped(['resource_slug' => $entity->getResourceSlug(), 'language' => $language, 'taxonomy_id' => $taxonomyId])
                             ->defaultOrder()
+                            ->where('publish', 1)
                             ->get()
                             ->toArray();
 
                     } elseif ($type == 'tree') {
 
                         // kalnoy/nestedset
+                        // an unpublished tag leaves out its whole branch: the tree is rooted at the top level
+                        // (null), so a branch whose parent is filtered out cannot become the root
                         $tags = Tag::scoped(['resource_slug' => $entity->getResourceSlug(), 'language' => $language, 'taxonomy_id' => $taxonomyId])
                             ->defaultOrder()
+                            ->where('publish', 1)
                             ->get()
-                            ->toTree();
+                            ->toTree(null);
 
                     } else {
 

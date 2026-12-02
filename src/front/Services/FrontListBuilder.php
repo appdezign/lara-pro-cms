@@ -883,15 +883,18 @@ final class FrontListBuilder
                     // get subtree
                     $tags->$taxonomySlug = Tag::scoped(['resource_slug' => $entity->getResourceSlug(), 'language' => $language, 'taxonomy_id' => $taxonomy->id])
                         ->defaultOrder()
+                        ->where('publish', 1)
                         ->descendantsAndSelf($activetag->id)
                         ->toTree();
 
                 } else {
-                    // get full tree
+                    // get full tree; an unpublished tag leaves out its whole branch (rooted at the top level,
+                    // so a branch whose parent is filtered out cannot become the root)
                     $tags->$taxonomySlug = Tag::scoped(['resource_slug' => $entity->getResourceSlug(), 'language' => $language, 'taxonomy_id' => $taxonomy->id])
                         ->defaultOrder()
+                        ->where('publish', 1)
                         ->get()
-                        ->toTree();
+                        ->toTree(null);
                 }
             }
 

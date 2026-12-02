@@ -311,6 +311,7 @@ final class FrontPageContext
     {
         return LaraWidget::where('language', $language)
             ->where('is_global', 1)
+            ->where('publish', 1)
             ->orderBy('hook')
             ->orderBy('sortorder')
             ->get();

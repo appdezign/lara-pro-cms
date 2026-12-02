@@ -9,6 +9,7 @@ use Illuminate\View\View;
 use Lara\Common\Models\MenuItem;
 use Lara\Front\Http\Concerns\HasFrontMenu;
 use Lara\Front\Http\Concerns\HasFrontRoutes;
+use Lara\Front\Services\WidgetCache;
 use LaravelLocalization;
 
 class BreadcrumbWidget extends AbstractWidget
@@ -25,7 +26,7 @@ class BreadcrumbWidget extends AbstractWidget
 
     public function cacheKey(array $params = [])
     {
-        return 'lara.widgets.breadcrumbWidget.'.LaravelLocalization::getCurrentLocale();
+        return WidgetCache::prefix().'breadcrumbWidget.'.LaravelLocalization::getCurrentLocale();
     }
 
     /**

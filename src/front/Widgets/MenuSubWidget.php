@@ -11,6 +11,7 @@ use Lara\Common\Models\MenuItem;
 use Lara\Front\Http\Concerns\HasFrontend;
 use Lara\Front\Http\Concerns\HasFrontMenu;
 use Lara\Front\Http\Concerns\HasFrontRoutes;
+use Lara\Front\Services\WidgetCache;
 use LaravelLocalization;
 
 class MenuSubWidget extends AbstractWidget
@@ -31,7 +32,7 @@ class MenuSubWidget extends AbstractWidget
 
     public function cacheKey(array $params = [])
     {
-        return 'lara.widgets.menuSubWidget.'.$this->config['slug'].'.'.LaravelLocalization::getCurrentLocale();
+        return WidgetCache::prefix().'menuSubWidget.'.$this->config['slug'].'.'.LaravelLocalization::getCurrentLocale();
     }
 
     /**
