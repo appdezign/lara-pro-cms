@@ -11,6 +11,7 @@ use Lara\Common\Models\Page;
 use Lara\Common\Models\Tag;
 use Lara\Common\Routes\FrontRouteContext;
 use stdClass;
+use Symfony\Component\HttpKernel\Exception\HttpException;
 
 /**
  * Menu lookups for front pages: the main menu, active trail, menu tags and entity routes.
@@ -95,6 +96,10 @@ final class FrontMenuRepository
 
         $activeMenuArray = [];
 
+        if ($routename === null) {
+            return $activeMenuArray;
+        }
+
         // menu routes know their menu item, also when the same entity is in the menu twice
         $contextMenuItem = $this->getContextMenuItem($routename);
 
@@ -176,16 +181,16 @@ final class FrontMenuRepository
     /**
      * Get the Laravel route name from the given url
      *
-     * @param  string  $url
-     * @return mixed
+     * Null when no named route matches: the 404 page asks for the active menu of a URL
+     * that may have no route at all (a published language without a home page).
      */
-    private function getRouteFromSlug(string $slug)
+    private function getRouteFromSlug(string $slug): ?string
     {
-
-        $route = app('router')->getRoutes()->match(app('request')->create($slug))->getName();
-
-        return $route;
-
+        try {
+            return app('router')->getRoutes()->match(app('request')->create($slug))->getName();
+        } catch (HttpException) {
+            return null;
+        }
     }
 
     public function getMenuTag(string $language, object $entity, Request $request)
