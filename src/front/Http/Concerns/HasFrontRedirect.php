@@ -3,6 +3,7 @@
 namespace Lara\Front\Http\Concerns;
 
 use Illuminate\Http\RedirectResponse;
+use Mcamara\LaravelLocalization\Facades\LaravelLocalization;
 
 trait HasFrontRedirect
 {
@@ -66,10 +67,18 @@ trait HasFrontRedirect
     }
 
     /**
+     * A full URL as it is; a path (a parent menu item's first child) in the request's
+     * language, as every front route is (`/nl/...`). Without the locale the redirect took an
+     * extra hop, and on a multilingual site landed in the session's language.
+     *
      * @return RedirectResponse
      */
     private function getRedirectToUrl($url)
     {
-        return redirect($url);
+        if (str_starts_with($url, 'http')) {
+            return redirect($url);
+        }
+
+        return redirect(LaravelLocalization::localizeURL('/'.ltrim($url, '/')));
     }
 }
