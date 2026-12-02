@@ -9,6 +9,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 use Lara\Common\Http\Controllers\Setup\Concerns\HasSetup;
 use Lara\Front\Http\Concerns\HasFrontend;
@@ -142,7 +143,7 @@ class LaraFrontServiceProvider extends ServiceProvider
 
         $handler->renderable(function (NotFoundHttpException $e, Request $request): ?Response {
 
-            if (! $this->isFrontPageRequest($request)) {
+            if (! $this->isFrontPageRequest($request) || ! $this->hasFrontRoutes()) {
                 return null;
             }
 
@@ -159,6 +160,16 @@ class LaraFrontServiceProvider extends ServiceProvider
                 return null;
             }
         });
+    }
+
+    /**
+     * Routes are registered per locale: a published language without a menu (firmaq's
+     * `/en`) has none, not even the home route, so the themed page cannot render its
+     * links. Laravel's own 404 is then the answer, without an error in the log.
+     */
+    private function hasFrontRoutes(): bool
+    {
+        return Route::has('special.home.show');
     }
 
     private function isFrontPageRequest(Request $request): bool

@@ -67,9 +67,29 @@ class ErrorController extends Controller
      */
     public function renderNotFound(Request $request): Response|RedirectResponse
     {
+        $this->ensureSession($request);
+
         $this->prepare('error.show.404');
 
         return $this->renderErrorPage('404', $request);
+    }
+
+    /**
+     * A URL that matches no route never ran the web middleware, so it has no session,
+     * and the layout's forms (@csrf) need one. Load the visitor's session from its
+     * cookie, read-only: without StartSession nothing is saved.
+     */
+    private function ensureSession(Request $request): void
+    {
+        if ($request->hasSession()) {
+            return;
+        }
+
+        $session = app('session')->driver();
+        $session->setId($request->cookies->get($session->getName()));
+        $session->start();
+
+        $request->setLaravelSession($session);
     }
 
     /**
