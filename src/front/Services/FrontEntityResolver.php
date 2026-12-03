@@ -153,6 +153,8 @@ final class FrontEntityResolver
                     $route = $this->getContentTagRoute($routename, $parts);
                 } elseif ($parts[0] == 'ajax') {
                     $route = $this->getAjaxFormRoute($routename, $parts);
+                } elseif ($parts[0] == 'api') {
+                    $route = $this->getApiRoute($parts);
                 }
 
             }
@@ -254,6 +256,23 @@ final class FrontEntityResolver
 
         if (count($parts) == 3) {
             [$route->prefix, $route->resource_slug, $route->method] = explode('.', $routename);
+        }
+
+        return $route;
+    }
+
+    /**
+     * The front API: api.{resource slug}.{index|show}; the pages API is named api.page.*.
+     */
+    private function getApiRoute($parts)
+    {
+
+        $route = new stdClass;
+
+        if (count($parts) == 3) {
+            $route->prefix = 'api';
+            $route->resource_slug = $parts[1] == 'page' ? 'pages' : $parts[1];
+            $route->method = $parts[2];
         }
 
         return $route;
