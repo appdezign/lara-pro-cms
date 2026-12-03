@@ -391,6 +391,10 @@ final class FrontListBuilder
     }
 
     /**
+     * The site's front list override of this entity (lara-app.override_front_entity_objects),
+     * keyed by resource slug ('events') or, as the project template and v8 have it, by its
+     * singular ('event'). Every setting is present, null when the site leaves it out.
+     *
      * @return object|null
      */
     private function getFrontOverride($entity)
@@ -401,13 +405,21 @@ final class FrontListBuilder
             return null;
         }
 
-        if (array_key_exists($entity->getResourceSlug(), $frontOverride)) {
-            $entityFrontOverride = $frontOverride[$entity->getResourceSlug()];
+        $slug = $entity->getResourceSlug();
+        $entityFrontOverride = $frontOverride[$slug] ?? $frontOverride[Str::singular($slug)] ?? null;
 
-            return json_decode(json_encode($entityFrontOverride), false);
-        } else {
+        if (! is_array($entityFrontOverride)) {
             return null;
         }
+
+        return (object) array_merge([
+            'primary_sortfield' => null,
+            'primary_sortorder' => null,
+            'secondary_sortfield' => null,
+            'secondary_sortorder' => null,
+            'paginate' => null,
+            'limit' => null,
+        ], $entityFrontOverride);
 
     }
 
