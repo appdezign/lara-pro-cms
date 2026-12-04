@@ -14,6 +14,14 @@ return [
         LegacyNavigation::class,
     ],
 
+    'table' => [
+        /*
+         * Show the owner (user) column in every content list, also for entities with groups
+         * or terms (by default only for entities without them). For multi-tenant sites.
+         */
+        'show_owner_column' => env('LARA_ADMIN_OWNER_COLUMN', false),
+    ],
+
     'filarank' => [
         'section_collapsed' => true,
         'show_in_table' => false,

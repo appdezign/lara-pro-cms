@@ -157,7 +157,11 @@ trait HasBaseTable
                 })
                 ->tooltip(fn ($record) => $record->terms->count() > 1 ? $record->terms->pluck('title')->implode(', ') : null)
                 ->visibleFrom('2xl');
-        } else {
+        }
+
+        // the owner: always on a site that sets lara-admin.table.show_owner_column (a multi-tenant
+        // site, where the owner is the tenant), otherwise only when there are no groups or terms
+        if (config('lara-admin.table.show_owner_column') || ! (static::resourceHasGroups() || static::resourceHasTerms())) {
             $columns[] = TextColumn::make('user.name')
                 ->label(_q('lara-admin::default.tablecolumn.user_id'))
                 ->width('10%')
