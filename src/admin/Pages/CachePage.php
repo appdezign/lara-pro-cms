@@ -19,6 +19,12 @@ class CachePage extends Page
 
     protected string $view = 'lara-admin::pages.cache-page';
 
+    /** Only for users who may use it: also hides the menu item, not just the page (403). */
+    public static function canAccess(): bool
+    {
+        return Auth::user()?->can('view_any_cache') ?? false;
+    }
+
     public function mount(): void
     {
         abort_unless(Auth::user()->can('view_any_cache'), 403);
