@@ -171,7 +171,11 @@ final class FrontObjectRepository
 
                             // If the related object is a document, we need to get the document URL
                             if ($resource_slug == 'docs') {
-                                $filename = $object->files->entity_files[0]['doc_filename'];
+                                $filename = $object->files?->entity_files[0]['doc_filename'] ?? null;
+                                if (empty($filename)) {
+                                    // a document without a file has nothing to link to
+                                    continue;
+                                }
                                 $filepath = Storage::disk($entity->media_disk_files)->url($filename);
                                 $item->route = null;
                                 $item->params = null;
