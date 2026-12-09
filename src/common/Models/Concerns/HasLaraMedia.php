@@ -106,13 +106,13 @@ trait HasLaraMedia
     public function getVideoFile(): ?\stdClass
     {
         // get single video file
-        return $this->getMediaRepeaterData($this->videofiles, 'entity_videofiles', 'videofile', true);
+        return $this->getMediaRepeaterData($this->videofiles, 'entity_videofiles', 'vidfile', true);
     }
 
     public function getVideoFiles(): ?array
     {
         // get array of video files
-        return $this->getMediaRepeaterData($this->videofiles, 'entity_videofiles', 'videofile');
+        return $this->getMediaRepeaterData($this->videofiles, 'entity_videofiles', 'vidfile');
     }
 
     public function hasVideoFiles(): bool
@@ -137,6 +137,11 @@ trait HasLaraMedia
         return isset($this->videos) && ! empty($this->videos->entity_videos);
     }
 
+    /**
+     * The repeater items as objects. With a prefix (the admin's field prefix in HasMedia: doc_, vidfile_,
+     * video_), each key is given without it as well: `filename`, `original`, `date`. The prefixed keys
+     * stay, for themes that read them.
+     */
     private function getMediaRepeaterData($data, string $column, ?string $prefix = null, bool $single = false)
     {
 
@@ -145,11 +150,10 @@ trait HasLaraMedia
             foreach ($data->$column as $item) {
                 $object = new \stdClass;
                 foreach ($item as $key => $value) {
+                    $object->$key = $value;
                     if ($prefix) {
                         $newKey = Str::replaceStart($prefix.'_', '', $key);
                         $object->$newKey = $value;
-                    } else {
-                        $object->$key = $value;
                     }
                 }
                 if (property_exists($object, 'filename')) {
