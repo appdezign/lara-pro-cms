@@ -159,6 +159,10 @@ class LaraRouteCacheCommand extends RouteTranslationsCacheCommand
      * Set APP_ROUTES_CACHE everywhere Laravel reads it from ($_SERVER first, then $_ENV and
      * getenv), so the value also wins over one set by the shell. Null removes it.
      *
+     * getenv is only written when putenv is available: hosts such as Cloudways disable it for
+     * PHP-FPM, and the admin's cache action runs this command in a web request. $_SERVER is
+     * read first, so the swap works without it.
+     *
      * @return string|null the previous value
      */
     protected function swapRoutesCachePath(?string $path): ?string
@@ -167,13 +171,23 @@ class LaraRouteCacheCommand extends RouteTranslationsCacheCommand
 
         if ($path === null) {
             unset($_SERVER['APP_ROUTES_CACHE'], $_ENV['APP_ROUTES_CACHE']);
-            putenv('APP_ROUTES_CACHE');
         } else {
             $_SERVER['APP_ROUTES_CACHE'] = $_ENV['APP_ROUTES_CACHE'] = $path;
-            putenv('APP_ROUTES_CACHE='.$path);
+        }
+
+        if ($this->canPutenv()) {
+            putenv($path === null ? 'APP_ROUTES_CACHE' : 'APP_ROUTES_CACHE='.$path);
         }
 
         return $previous;
+    }
+
+    /**
+     * Whether putenv may be called (not in disable_functions).
+     */
+    protected function canPutenv(): bool
+    {
+        return function_exists('putenv');
     }
 
     /**
