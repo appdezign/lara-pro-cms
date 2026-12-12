@@ -11097,6 +11097,102 @@ class LaraLaraSysTranslationsTableSeeder extends Seeder
                 'created_at' => '2026-11-16 18:00:00',
                 'updated_at' => '2026-11-16 18:00:00',
             ),
+            423 =>
+            array (
+                'id' => 2815,
+                'language' => 'en',
+                'module' => 'lara-admin',
+                'resource' => 'default',
+                'tag' => 'fieldset',
+                'key' => 'related_urls',
+                'value' => 'related links',
+                'created_at' => '2026-12-12 12:00:00',
+                'updated_at' => '2026-12-12 12:00:00',
+            ),
+            424 =>
+            array (
+                'id' => 2816,
+                'language' => 'nl',
+                'module' => 'lara-admin',
+                'resource' => 'default',
+                'tag' => 'fieldset',
+                'key' => 'related_urls',
+                'value' => 'gerelateerde links',
+                'created_at' => '2026-12-12 12:00:00',
+                'updated_at' => '2026-12-12 12:00:00',
+            ),
+            425 =>
+            array (
+                'id' => 2817,
+                'language' => 'en',
+                'module' => 'lara-admin',
+                'resource' => 'default',
+                'tag' => 'repeater',
+                'key' => 'related_urls',
+                'value' => 'related links',
+                'created_at' => '2026-12-12 12:00:00',
+                'updated_at' => '2026-12-12 12:00:00',
+            ),
+            426 =>
+            array (
+                'id' => 2818,
+                'language' => 'nl',
+                'module' => 'lara-admin',
+                'resource' => 'default',
+                'tag' => 'repeater',
+                'key' => 'related_urls',
+                'value' => 'links',
+                'created_at' => '2026-12-12 12:00:00',
+                'updated_at' => '2026-12-12 12:00:00',
+            ),
+            427 =>
+            array (
+                'id' => 2819,
+                'language' => 'en',
+                'module' => 'lara-admin',
+                'resource' => 'default',
+                'tag' => 'repeaterfield',
+                'key' => 'title',
+                'value' => 'title',
+                'created_at' => '2026-12-12 12:00:00',
+                'updated_at' => '2026-12-12 12:00:00',
+            ),
+            428 =>
+            array (
+                'id' => 2820,
+                'language' => 'nl',
+                'module' => 'lara-admin',
+                'resource' => 'default',
+                'tag' => 'repeaterfield',
+                'key' => 'title',
+                'value' => 'titel',
+                'created_at' => '2026-12-12 12:00:00',
+                'updated_at' => '2026-12-12 12:00:00',
+            ),
+            429 =>
+            array (
+                'id' => 2821,
+                'language' => 'en',
+                'module' => 'lara-admin',
+                'resource' => 'default',
+                'tag' => 'repeaterfield',
+                'key' => 'url',
+                'value' => 'url',
+                'created_at' => '2026-12-12 12:00:00',
+                'updated_at' => '2026-12-12 12:00:00',
+            ),
+            430 =>
+            array (
+                'id' => 2822,
+                'language' => 'nl',
+                'module' => 'lara-admin',
+                'resource' => 'default',
+                'tag' => 'repeaterfield',
+                'key' => 'url',
+                'value' => 'url',
+                'created_at' => '2026-12-12 12:00:00',
+                'updated_at' => '2026-12-12 12:00:00',
+            ),
         ));
 
 
