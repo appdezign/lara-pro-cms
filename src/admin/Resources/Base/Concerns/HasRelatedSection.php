@@ -5,6 +5,7 @@ namespace Lara\Admin\Resources\Base\Concerns;
 use Cache;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
+use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Components\Fieldset;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Support\Enums\Alignment;
@@ -78,6 +79,30 @@ trait HasRelatedSection
                             ->label(_q('lara-admin::default.repeaterfield.menu_item', true))
                             ->options(fn (): array => static::getRelatedModuleOptions()),
                     ])
+                    ->columnSpanFull(),
+            ]);
+
+        // external links, stored as [{"title": …, "url": …}]
+        $rows[] = Fieldset::make(_q('lara-admin::default.fieldset.related_urls', true))
+            ->schema([
+                Repeater::make('related_urls')
+                    ->label(_q('lara-admin::default.repeater.related_urls', true))
+                    ->defaultItems(0)
+                    ->addActionLabel(_q('lara-admin::default.repeater.add', true))
+                    ->addActionAlignment(Alignment::Start)
+                    ->schema([
+                        TextInput::make('title')
+                            ->label(_q('lara-admin::default.repeaterfield.title', true))
+                            ->required()
+                            ->maxLength(255),
+                        TextInput::make('url')
+                            ->label(_q('lara-admin::default.repeaterfield.url', true))
+                            ->required()
+                            ->url()
+                            ->rule('url:http,https')
+                            ->maxLength(2048),
+                    ])
+                    ->columns(2)
                     ->columnSpanFull(),
             ]);
 

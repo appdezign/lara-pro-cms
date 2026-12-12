@@ -120,7 +120,7 @@ final class FrontObjectRepository
 
             if ($relatedItems) {
                 // Related Pages
-                $relatedPages = $relatedItems->related_page_objects;
+                $relatedPages = $relatedItems->related_page_objects ?? [];
                 foreach ($relatedPages as $rel) {
 
                     $item = new stdClass;
@@ -145,7 +145,7 @@ final class FrontObjectRepository
                 }
 
                 // Related Entity Objects
-                $relatedEntityObjects = $relatedItems->related_entity_objects;
+                $relatedEntityObjects = $relatedItems->related_entity_objects ?? [];
 
                 foreach ($relatedEntityObjects as $rel) {
 
@@ -190,7 +190,7 @@ final class FrontObjectRepository
                 }
 
                 // Related Entities
-                $relatedEntities = $relatedItems->related_entities;
+                $relatedEntities = $relatedItems->related_entities ?? [];
                 foreach ($relatedEntities as $rel) {
 
                     $item = new stdClass;
@@ -208,6 +208,28 @@ final class FrontObjectRepository
 
                         $related[] = $item;
                     }
+
+                }
+
+                // Related URLs (external links), after the internal items
+                $relatedUrls = $relatedItems->related_urls ?? [];
+                foreach ($relatedUrls as $rel) {
+
+                    // only web links: rows can also be written outside the admin (imports),
+                    // and a javascript: or data: url must never reach an href
+                    $url = trim((string) ($rel['url'] ?? ''));
+                    if (! in_array(strtolower((string) parse_url($url, PHP_URL_SCHEME)), ['http', 'https'], true)) {
+                        continue;
+                    }
+
+                    $item = new stdClass;
+                    $item->title = trim((string) ($rel['title'] ?? '')) ?: $url;
+                    $item->route = null;
+                    $item->params = null;
+                    $item->url = $url;
+                    $item->target = '_blank';
+
+                    $related[] = $item;
 
                 }
             }

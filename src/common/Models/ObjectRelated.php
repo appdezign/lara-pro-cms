@@ -21,5 +21,6 @@ class ObjectRelated extends Model
         'related_page_objects' => 'array',
         'related_entity_objects' => 'array',
         'related_entities' => 'array',
+        'related_urls' => 'array',
     ];
 }
