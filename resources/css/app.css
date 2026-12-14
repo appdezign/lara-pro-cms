@@ -1,2 +1,7 @@
 @import "tailwindcss";
 @source "../views";
+
+/* Tailwind scans the whole project (minus git-ignored files). Keep build output and the front
+   themes out, so the admin build is the same on every site and does not grow with each rebuild. */
+@source not "../../../../public";
+@source not "../../../../laracms/themes";
