@@ -65,7 +65,7 @@ final class HasFilaRankFields
                                 Placeholder::make('analysis')
                                     ->label(__('filarank::filarank.analysis'))
                                     ->content(fn (Get $get): HtmlString => new HtmlString(
-                                        view('lara-admin::filarank.forms.analysis', [
+                                        view('filarank::forms.analysis', [
                                             'keyphrases' => (new KeyphraseAnalyzer(SeoAnalyzer::analyzer()))->analyze(
                                                 ContentContext::fromArray([
                                                     'title' => $get('title'),
