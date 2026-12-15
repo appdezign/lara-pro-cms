@@ -50,6 +50,7 @@
         @foreach ([
             __('filarank::filarank.group_seo') => [$report->seo(), $report->seoScore()],
             __('filarank::filarank.group_readability') => [$report->readability(), $report->readabilityScore()],
+            __('filarank::filarank.group_geo') => [$report->geo(), $report->geoScore()],
         ] as $label => [$results, $score])
             @continue(empty($results))
 
@@ -61,7 +62,7 @@
             <div class="filarank-analysis-group">
                 <div class="filarank-analysis-group-header">
                     <span class="filarank-analysis-heading">{{ $label }}</span>
-                    <span @class(['text-xs font-semibold', $scoreTextClass($score)])>
+                    <span @class(['filarank-analysis-group-score', $scoreTextClass($score)])>
                         {{ $score === null ? '' : $score . ' / 100' }}
                     </span>
                 </div>
