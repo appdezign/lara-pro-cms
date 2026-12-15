@@ -8,6 +8,7 @@ use Filament\Forms\Components\TagsInput;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
+use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Tabs;
 use Filament\Schemas\Components\Tabs\Tab;
@@ -65,7 +66,7 @@ final class HasFilaRankFields
                                 Placeholder::make('analysis')
                                     ->label(__('filarank::filarank.analysis'))
                                     ->content(fn (Get $get): HtmlString => new HtmlString(
-                                        view('lara-admin::filarank.forms.analysis', [
+                                        view('filarank::forms.analysis', [
                                             'keyphrases' => (new KeyphraseAnalyzer(SeoAnalyzer::analyzer()))->analyze(
                                                 ContentContext::fromArray([
                                                     'title' => $get('title'),
@@ -120,30 +121,32 @@ final class HasFilaRankFields
                                     }),
                             ]),
 
-                        /*
                         Tab::make(__('filarank::filarank.tab_advanced'))
                             ->icon('heroicon-o-cog-6-tooth')
                             ->schema([
-                                Toggle::make('is_cornerstone')
-                                    ->label(__('filarank::filarank.cornerstone'))
-                                    ->live()
-                                    ->inline(false),
+                                Grid::make(2)->schema([
+                                    Toggle::make('is_cornerstone')
+                                        ->label(__('filarank::filarank.cornerstone'))
+                                        ->helperText(__('filarank::filarank.cornerstone_help'))
+                                        ->live()
+                                        ->inline(false),
 
-                                Toggle::make('noindex')
-                                    ->label(__('filarank::filarank.noindex'))
-                                    ->inline(false),
-                                TextInput::make('canonical_url')
-                                    ->label(__('filarank::filarank.canonical_url'))
-                                    ->url()
-                                    ->maxLength(255),
+                                    Toggle::make('noindex')
+                                        ->label(__('filarank::filarank.noindex'))
+                                        ->inline(false),
+                                ]),
 
-                                Toggle::make('nofollow')
-                                    ->label(__('filarank::filarank.nofollow'))
-                                    ->inline(false),
+                                Grid::make(2)->schema([
+                                    TextInput::make('canonical_url')
+                                        ->label(__('filarank::filarank.canonical_url'))
+                                        ->url()
+                                        ->maxLength(255),
 
-
+                                    Toggle::make('nofollow')
+                                        ->label(__('filarank::filarank.nofollow'))
+                                        ->inline(false),
+                                ]),
                             ]),
-                        */
                     ]),
             ]);
     }

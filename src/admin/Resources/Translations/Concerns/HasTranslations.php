@@ -63,7 +63,7 @@ trait HasTranslations
 
                         foreach ($tags as $tag) {
 
-                            $contents .= "\t'".$tag->tag."' => [\n";
+                            $contents .= "    '".$tag->tag."' => [\n";
 
                             $objects = Translation::langIs($locale)
                                 ->where('module', $module)
@@ -74,11 +74,11 @@ trait HasTranslations
                                 ->get();
 
                             foreach ($objects as $object) {
-                                $contents .= "\t\t'".$object->key."' => '".addslashes($object->value)."',\n";
+                                $contents .= "        '".$object->key."' => '".addslashes($object->value)."',\n";
                                 $counter++;
                             }
 
-                            $contents .= "\t],\n";
+                            $contents .= "    ],\n";
 
                         }
 
